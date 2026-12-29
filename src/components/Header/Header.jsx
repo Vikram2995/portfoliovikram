@@ -1,245 +1,61 @@
 import { useState } from "react";
-
-import {
-    AppBar,
-    Box,
-    Button,
-    Container,
-    Drawer,
-    IconButton,
-    List,
-    ListItem,
-    ListItemButton,
-    ListItemText,
-    Toolbar,
-} from "@mui/material";
-import HeaderStyles from "./Header.styles";
+import { Box, Divider, Drawer, IconButton, List, ListItemButton, ListItemText } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
+import { Link } from "react-router-dom";
 
-
-import { NavLink } from "react-router-dom";
 import { LOGO } from "../../assets";
-import ThemeSwitchButton from "./ThemeSwitch";
+import { navItems } from "../../config/navigation";
+import { useActiveSection } from "../../hooks/useActiveSection";
+import { drawerStyles, headerStyles } from "./Header.styles";
 
-import Sign from "../CTA/Sign";
-import Login from "../CTA/Login";
-import NAV_HOME from "../../assets/images/nav-home.webp";
-import NAV_ABOUT from "../../assets/images/nav-about.webp";
-import NAV_SKILLS from "../../assets/images/nav-skills.webp";
-import NAV_PROJECTS from "../../assets/images/nav-projects.webp";
-import NAV_EXPERIENCE from "../../assets/images/nav-experience.webp";
-import NAV_CONTACT from "../../assets/images/nav-contact.webp"; 
+const sectionIds = navItems.map(({ id }) => id);
 
-import typography from "../../theme/typography";
+function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const active = useActiveSection(sectionIds);
+  const closeMenu = () => setMenuOpen(false);
 
-function Header({ toggleTheme, theme, changeLanguage, currentLanguage }) {
-    const [mobileOpen, setMobileOpen] = useState(false);
+  const linkProps = (id) => ({
+    href: `#${id}`,
+    className: `nav-link${active === id ? " active" : ""}`,
+    "aria-current": active === id ? "true" : undefined,
+    onClick: (event) => {
+      closeMenu();
+      // Sections are added over time; until one exists its link should not change the address.
+      if (!document.getElementById(id)) event.preventDefault();
+    },
+  });
 
-    const handleDrawerToggle = () => {
-        setMobileOpen((prev) => !prev);
-    };
+  return (
+    <Box component="header" sx={headerStyles}>
+      <div className="container page-width header-row">
+        <a className="logo" href="#home" aria-label="Home">
+          <img src={LOGO} alt="" />
+        </a>
 
-    const navItems = [
-       { label: "Home", path: "/", image: NAV_HOME },
-        { label: "About", path: "/about", image: NAV_ABOUT, },
-        { label: "Skills", path: "/services", image: NAV_SKILLS, },
-        { label: "Projects", path: "/pricing", image: NAV_PROJECTS, },
-        { label: "Experience", path: "/faqs", image: NAV_EXPERIENCE, },
-        { label: "Contact", path: "/contact", image: NAV_CONTACT, },
-    ];
+        <nav aria-label="Main">
+          {navItems.map(({ label, id }) => <a key={id} {...linkProps(id)}>{label}</a>)}
+        </nav>
 
-    return (
-        <>
-            <AppBar
-                elevation={1}
-                sx={HeaderStyles}
+        <IconButton className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
+          <MenuIcon />
+        </IconButton>
+      </div>
 
-            >
-                <Box className="ContainerCustom">
-                    <Toolbar
-                        disableGutters
-
-                    >
-                        {/* Logo */}
-                        <Box
-                            className="logo"
-                            component="img"
-                            src={LOGO}
-                            alt="Logo"
-                            sx={{
-                                cursor: "pointer",
-                            }}
-                        />
-
-                        {/* Desktop Navigation */}
-                        <Box className="nav-links"
-                            sx={{
-                                display: {
-                                    xs: "none",
-                                    md: "flex",
-                                },
-                                gap: "1rem",
-                                alignItems: "center",
-                            }}
-                        >
-                            {navItems.map((item) => (
-                                <Button
-                                    key={item.label}
-                                    component={NavLink}
-                                    to={item.path}
-                                    end={item.path === "/"}
-                                    sx={{
-                                        color: "#fff",
-                                        textTransform: "none",
-                                        //backgroundImage: `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(${item.image})`,
-                                        backgroundSize: "cover",
-                                        backgroundPosition: "center",
-                                        backgroundRepeat: "no-repeat",
-                                        minWidth: "100px",
-                                        minHeight: "45px",
-
-                                        "&.active": {
-                                            color: "#fff",
-                                            fontWeight: 600,
-                                        },
-                                    }}
-                                >
-                                   <span style={{ position: "absolute", zIndex: "1" }}>{item.label}</span>
-                                      {item.image && (
-                                        <Box className="nav-image"
-                                            component="img"
-                                            src={item.image}
-                                            alt={item.label}
-                                            sx={{
-                                                width: "100%",
-                                                height: "100%",
-                                                objectFit: "cover",
-                                            }}
-                                        />
-                                      )}
-                                </Button>
-                            ))}
-
-
-
-                        </Box>
-                        <Box className="nav-actions" >
-
-                            {/* <Button
-                                onClick={toggleTheme}
-                                variant="outlined"
-                                size="small"
-                                sx={{
-                                    borderColor: "#E2E2E2",
-                                    color: "var(--text)",
-                                    minWidth: "2.5rem",
-                                    height: "2.5rem",
-                                    padding: "0",
-                                    borderRadius: "50%",
-                                }}
-                            >
-                                {theme === "light" ? "🌙" : "☀️"}
-                            </Button> */}
-
-                            {/* <Box sx={{ display: "flex", gap: "0.5rem" }}>
-                                 <Login
-                                    text="Login"
-                                    variant="contained"
-                                />
-                                <Sign
-                                    text="Sign Up"
-                                    variant="contained"
-                                />
-                            </Box> */}
-                            {/* <Button
-                                variant="contained"
-                                sx={{
-                                    textTransform: "none",
-                                }}
-                            >
-                                Sign Up
-                            </Button> */}
-
-                        </Box>
-                        {/* Mobile Menu Button */}
-                        <IconButton
-                            onClick={handleDrawerToggle}
-                            sx={{
-                                display: {
-                                    xs: "flex",
-                                    md: "none",
-                                },
-                                color: "var(--text)",
-                            }}
-                        >
-                            <MenuIcon />
-                        </IconButton>
-                    </Toolbar>
-                </Box>
-            </AppBar>
-
-            {/* Mobile Drawer */}
-            <Drawer
-                anchor="right"
-                open={mobileOpen}
-                onClose={handleDrawerToggle}
-            >
-                <Box
-                    sx={{
-                        width: "18rem",
-                        backgroundColor: "var(--bg)",
-                        color: "var(--text)",
-                        height: "100%",
-                    }}
-                >
-                    <List>
-                        {navItems.map((item) => (
-                            <ListItem key={item.label} disablePadding>
-                                <ListItemButton
-                                    component={NavLink}
-                                    to={item.path}
-                                    end={item.path === "/"}
-                                    onClick={handleDrawerToggle}
-
-                                >
-                                    <ListItemText primary={item.label} />
-                                </ListItemButton>
-                            </ListItem>
-                        ))}
-                        {/* <ThemeSwitchButton /> */}
-                        {/* <ListItem disablePadding>
-                            <ListItemButton
-                                onClick={() => {
-                                    toggleTheme();
-                                    handleDrawerToggle();
-                                }}
-                            >
-                                <ListItemText
-                                    primary={
-                                        theme === "light"
-                                            ? "🌙 Dark Mode"
-                                            : "☀️ Light Mode"
-                                    }
-                                />
-                            </ListItemButton>
-                        </ListItem> */}
-
-                        <ListItem disablePadding>
-                            <ListItemButton onClick={handleDrawerToggle}>
-                                <ListItemText primary="Login" />
-                            </ListItemButton>
-                        </ListItem>
-
-                        <ListItem disablePadding>
-                            <ListItemButton onClick={handleDrawerToggle}>
-                                <ListItemText primary="Sign Up" />
-                            </ListItemButton>
-                        </ListItem>
-                    </List>
-                </Box>
-            </Drawer>
-        </>
-    );
+      <Drawer anchor="right" open={menuOpen} onClose={closeMenu} sx={drawerStyles}>
+        <IconButton className="close-button" onClick={closeMenu} aria-label="Close menu"><CloseIcon /></IconButton>
+        <List component="nav" aria-label="Mobile">
+          {navItems.map(({ label, id }) => (
+            <ListItemButton key={id} component="a" {...linkProps(id)}><ListItemText primary={label} /></ListItemButton>
+          ))}
+          <Divider />
+          <ListItemButton component={Link} to="/admin/login"><ListItemText primary="Login" /></ListItemButton>
+          <ListItemButton onClick={closeMenu}><ListItemText primary="Sign Up" /></ListItemButton>
+        </List>
+      </Drawer>
+    </Box>
+  );
 }
 
 export default Header;

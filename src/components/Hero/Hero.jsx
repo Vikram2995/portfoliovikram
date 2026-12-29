@@ -1,178 +1,83 @@
+import { useRef, useState } from "react";
+import { Alert, Box, Button, IconButton, Typography } from "@mui/material";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import { motion } from "framer-motion";
 
-import { useState } from "react";
-import {
-  Box,
-  Button,
-  Typography,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  IconButton,
-  Link,
-  ListItemButton,
-  ListItemText,
-  ListItemIcon,
-} from "@mui/material";
+import { assetUrl } from "../../api/client";
+import { CV_FILE, HERO_PHOTO } from "../../assets";
+import { useSite } from "../../hooks/useSite";
+import { heroStyles } from "./Hero.styles";
+import HireDialog from "./HireDialog";
+import RotatingHeadline from "./RotatingHeadline";
+import SocialLinks from "./SocialLinks";
 
-import HeroStyle from "./HeroCss";
-import { VECTORELINE } from "../../assets";
-import CV_FILE from "../../assets/images/CV/pdf-sample_0.pdf";
-import typography from "../../theme/typography";
+const ease = [0.22, 1, 0.36, 1];
+const stagger = { shown: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } };
+const rise = { hidden: { opacity: 0, y: "1.75rem" }, shown: { opacity: 1, y: "0rem", transition: { duration: 0.8, ease } } };
 
-import FacebookIcon from "@mui/icons-material/Facebook";
+function HeroText({ profile, onScrollDown }) {
+  const [hireOpen, setHireOpen] = useState(false);
 
-// Replace these with your actual contact details
-const PHONE_NUMBER = "+919661202830";
-const EMAIL_ADDRESS = "vikram1992rana@gmail.com";
+  return (
+    <motion.div className="hero-text" variants={stagger} initial="hidden" animate="shown">
+      <motion.div variants={rise}><SocialLinks links={profile.socials} /></motion.div>
+
+      <motion.div variants={rise}>
+        <Typography className="hero-name" variant="h1">Hi, I'm <span>{profile.fullName}</span></Typography>
+      </motion.div>
+
+      {profile.headline && <motion.div variants={rise}><RotatingHeadline text={profile.headline} /></motion.div>}
+
+      {profile.bio && <motion.div variants={rise}><Typography className="hero-bio">{profile.bio}</Typography></motion.div>}
+
+      <motion.div variants={rise} className="hero-actions">
+        <IconButton className="scroll-down" onClick={onScrollDown} aria-label="Scroll down"><ArrowDownwardIcon /></IconButton>
+        <Button
+          className="hero-button"
+          href={assetUrl(profile.cvUrl) || CV_FILE}
+          download={`${profile.fullName.replace(/\s+/g, "-")}-CV.pdf`}
+        >
+          Download CV
+        </Button>
+        {profile.availableForHire && <Button className="hero-button" onClick={() => setHireOpen(true)}>Hire Me</Button>}
+      </motion.div>
+
+      <HireDialog open={hireOpen} onClose={() => setHireOpen(false)} phone={profile.phone} email={profile.email} />
+    </motion.div>
+  );
+}
 
 function Hero() {
-  const [hireDialogOpen, setHireDialogOpen] = useState(false);
+  const { profile, error, reload } = useSite();
+  const section = useRef(null);
 
-  const handleClose = () => {
-    setHireDialogOpen(false);
+  // Goes to whichever section follows the hero, or to the end of the page while there is none.
+  const scrollDown = () => {
+    const next = section.current.nextElementSibling;
+    if (next) next.scrollIntoView();
+    else window.scrollTo({ top: document.documentElement.scrollHeight });
   };
 
   return (
-    <Box id="hero" sx={HeroStyle}>
-      <Box
-        className="hero-content"
-        component="img"
-        src={VECTORELINE}
-        alt=""
-      />
+    <Box ref={section} component="section" id="home" aria-label="Introduction" sx={heroStyles}>
+      <div className="hero-photo">
+        {(profile || error) && (
+          <motion.img
+            src={assetUrl(profile?.avatarUrl) || HERO_PHOTO}
+            alt=""
+            initial={{ opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.6, ease }}
+          />
+        )}
+      </div>
 
-      <Box className="profile-text">
-        <Typography className="name" variant="h2">
-          Hi, I'm <span>Vikram Kumar</span>
-        </Typography>
-
-        <Typography className="designation" variant="h3">
-          Frontend and UI/UX Designer, Developer, Professional
-        </Typography>
-
-        <Typography className="description" variant="body2">
-          Turpis, sit amet iaculis dui consectetur at. Cras sagittis
-          molestie orci. Suspendisse ut laoreet mi. Phasellus eu tortor
-          vehicula, blandit enim eu, auctor massa. Nulla ultricies tortor
-          dolor, sit amet suscipit enim condimentum id.
-        </Typography>
-
-        <Box sx={{ marginTop: "1rem", display: "flex", gap: "1rem" }}>
-          <Button
-            variant="outlined"
-            onClick={() => setHireDialogOpen(true)}
-            sx={{
-              fontSize: typography.fontSize.sm, 
-              fontWeight: typography.fontWeight.semibold,
-              textTransform: typography.textTransform.capitalize,
-              borderColor: "var(--danger)",
-              color: "var(--danger)",
-              borderRadius: "0",
-              width: "100%",
-              maxWidth: "12.5rem",
-              minHeight: "3.5rem",
-              "&:hover": {
-                backgroundColor: "transparent",
-              },
-            }}
-          >
-            Hire Me
-          </Button>
-
-          <Button
-            variant="contained"
-            component="a"
-            href={CV_FILE}
-            download="Vikram-Kumar-CV.pdf"
-            sx={{
-              fontSize: typography.fontSize.sm,
-              fontWeight: typography.fontWeight.semibold,
-              textTransform: typography.textTransform.capitalize,
-                borderRadius: "0",
-              width: "100%",
-              maxWidth: "12.5rem",
-              minHeight: "3.5rem",
-              borderColor: "var(--danger)",
-              backgroundColor: "var(--danger)",
-              "&:hover": {
-                backgroundColor: "var(--danger)",
-              },
-            }}
-          >
-            Download CV
-          </Button>
-        </Box>
-      </Box>
-
-      {/* Hire Me Dialog */}
-      <Dialog
-        open={hireDialogOpen}
-        onClose={handleClose}
-        fullWidth
-        maxWidth="xs"
-        aria-labelledby="hire-dialog-title"
-      >
-        <DialogTitle id="hire-dialog-title">
-          Let's Work Together
-
-          <IconButton
-            aria-label="Close dialog"
-            onClick={handleClose}
-            sx={{
-              position: "absolute",
-              right: 8,
-              top: 8,
-            }}
-          >
-            ×
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent dividers>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            Interested in working together? Contact me by phone or email.
-          </Typography>
-
-          <Button
-            fullWidth
-            variant="outlined"
-            href={`tel:${PHONE_NUMBER}`}
-            sx={{ mb: 1.5 }}
-          >
-            Call Me
-          </Button>
-
-          <Button
-            fullWidth
-            variant="contained"
-            href={`mailto:${EMAIL_ADDRESS}`}
-          >
-            Email Me for Work
-          </Button>
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={handleClose}>
-            Close
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Social Media Links can be added here in the future if needed. */}
-      <Box>
-       <ListItemButton
-  component="a"
-  href="https://facebook.com/"
-  target="_blank"
->
-  <ListItemIcon>
-    <FacebookIcon />
-  </ListItemIcon>
-
-  <ListItemText primary="Facebook" />
-</ListItemButton>
-      </Box>
+      <div className="container page-width hero-content">
+        {profile && <HeroText profile={profile} onScrollDown={scrollDown} />}
+        {!profile && error && (
+          <Alert className="hero-error" severity="error" action={<Button color="inherit" size="small" onClick={reload}>Try again</Button>}>{error.message}</Alert>
+        )}
+      </div>
     </Box>
   );
 }

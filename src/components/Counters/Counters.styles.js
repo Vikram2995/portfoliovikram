@@ -1,0 +1,96 @@
+import { fluid } from "../../styles/fluid";
+
+export const countersStyles = {
+  "--band-bg": "#010312",
+  "--band-around": "#0a0c17",
+  "--band-text": "#ffffff",
+  "--band-line": "rgba(255, 255, 255, 0.5)",
+
+  // Light mode: set data-theme="light" on <html>. Without it the band is dark, as designed.
+  '[data-theme="light"] &': {
+    "--band-bg": "#ffffff",
+    "--band-around": "#f3f3f3",
+    "--band-text": "#141414",
+    "--band-line": "rgba(0, 0, 0, 0.35)",
+    ".band-photo": { display: "none" },
+  },
+
+  paddingBottom: "2.6875rem",
+  backgroundColor: "var(--band-around)",
+
+  ".band": {
+    position: "relative",
+    isolation: "isolate",
+    display: "grid",
+    alignItems: "center",
+    minHeight: fluid(24, 30.5625),
+    paddingBlock: "3.375rem 3rem",
+    overflow: "hidden",
+    color: "var(--band-text)",
+    backgroundColor: "var(--band-bg)",
+    transition: "background-color 0.3s ease, color 0.3s ease",
+  },
+  ".band-photo": {
+    position: "absolute",
+    zIndex: -1,
+    top: 0,
+    bottom: 0,
+    left: "50%",
+    width: "min(100%, 80rem)",
+    overflow: "hidden",
+    transform: "translateX(-50%)",
+    opacity: 0.42,
+    img: {
+      maskImage: "linear-gradient(to right, transparent, #000 20%, #000 50%, transparent 90%), linear-gradient(to bottom, transparent, #000 15%, #000 65%, transparent)",
+      maskComposite: "intersect",
+      // In the hero photo the face sits a third of the way across; this puts it between the first two counters.
+      position: "absolute",
+      top: { xs: 0, md: "20%" },
+      left: { xs: "50%", md: "27.6%" },
+      width: "auto",
+      maxWidth: "none",
+      height: { xs: "100%", md: "80%" },
+      transform: "translateX(-33.2%)",
+      filter: "grayscale(1)",
+    },
+    "&.own img": { top: 0, left: 0, width: "100%", height: "100%", objectFit: "cover", transform: "none" },
+  },
+  ul: {
+    listStyle: "none",
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    rowGap: "3rem",
+    width: "100%",
+    maxWidth: "89.25rem",
+    marginInline: "auto",
+  },
+  li: {
+    position: "relative",
+    width: { xs: "50%", md: "25%" },
+    paddingInline: "0.75rem",
+    textAlign: "center",
+    // The slash between two neighbours.
+    "&:not(:last-child)::after": {
+      content: '""',
+      position: "absolute",
+      top: "50%",
+      right: 0,
+      width: "3.6875rem",
+      height: "0.1875rem",
+      backgroundColor: "var(--band-line)",
+      transform: "translate(50%, -50%) rotate(-45deg)",
+    },
+    "&:nth-of-type(2n)::after": { display: { xs: "none", md: "block" } },
+    "&:nth-of-type(4n)::after": { display: "none" },
+  },
+  ".number": {
+    display: "block",
+    fontFamily: "Arial, Helvetica, sans-serif",
+    fontSize: fluid(3.25, 4.75),
+    lineHeight: 1,
+    fontVariantNumeric: "tabular-nums",
+    color: "var(--accent)",
+  },
+  ".label": { display: "block", marginTop: "0.8125rem", fontFamily: '"Rubik", sans-serif', fontSize: fluid(1.125, 1.375), lineHeight: 1.2, overflowWrap: "anywhere" },
+};

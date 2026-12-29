@@ -6,7 +6,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 
 import theme from "./theme";
-import { LanguageProvider } from "./context/LanguageContext";
+import { SiteProvider } from "./context/SiteContext";
 
 import App from "./App";
 import "./index.css";
@@ -16,9 +16,9 @@ createRoot(document.getElementById("root")).render(
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
-        <LanguageProvider>
+        <SiteProvider>
           <App />
-        </LanguageProvider>
+        </SiteProvider>
       </BrowserRouter>
     </ThemeProvider>
   </StrictMode>
