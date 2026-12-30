@@ -1,0 +1,3 @@
+/api/* https://portfolio-backend-5xar.onrender.com/api/:splat 200
+/uploads/* https://portfolio-backend-5xar.onrender.com/uploads/:splat 200
+/* /index.html 200
